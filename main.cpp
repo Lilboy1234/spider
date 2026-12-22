@@ -53,8 +53,8 @@ bool sdl_init(const char *name, int w, int h) {
   }
   if (!SDL_SetRenderVSync(renderer, 1)) {
     SDL_LogError(SDL_LOG_CATEGORY_ERROR,"SDL_SetRenderVSync(renderer, 1) has returned false | error from SDL : %s", SDL_GetError());
-    SDL_DestroyWindow(window);
     SDL_DestroyRenderer(renderer);
+    SDL_DestroyWindow(window);
     SDL_Quit();
     return false;
   } 
@@ -143,10 +143,16 @@ void drawTextCentered(TTF_Font* font, const std::string& str, float centerX, flo
   TTF_DestroyText(textObj);
 }
 
-
 bool isKeyDown(SDL_Scancode key) {
     const bool *state = SDL_GetKeyboardState(NULL);
     return state[key];
+}
+
+bool keysPressed[SDL_SCANCODE_COUNT] = {false};
+
+bool isKeyPressed(SDL_Scancode key) {
+  // bro getting isKeyPressed in SDL3 is so weird
+  return keysPressed[key]
 }
 
 TTF_Font* openFont(const std::string& path, float size) {
@@ -162,118 +168,13 @@ TTF_Font* openFont(const std::string& path, float size) {
 /* actual code here */
 /*     vvv          */
 
-/*class butnojake{
-private:
-  bool butnojakevalue = true;
-  std::string string = "but noooo jake";
-public:
-  bool flip() { butnojakevalue = !butnojakevalue; return butnojakevalue; }
-  bool getValue() { return butnojakevalue; }
-  bool conor() { butnojakevalue = true; return butnojakevalue; }
-  std::string getString() { return string; }
-  void printString() { std::cout << string << "\n"; }
-};*/
-
-// put global variables here for every function
-//butnojake butno;
-rectangle player1;
-rectangle player2;
-circle pong;
-uint8_t state = 1; // 1 : ^> 2: V> 3: <V 4: <^
-TTF_Font* roboto = NULL;
-unsigned int player1score = 0;
-unsigned int player2score = 0;
-
 void init() {
-  //toggleResizableWindow();
-  color bg = (color){5,5,5,255};
-  setBackgroundColor(bg);
-  player1 = (rectangle){20,wH/2-50,20,100};
-  player2 = (rectangle){wW-40,wH/2-50,20,100};
-  pong = (circle){wW/2,wH/2,25};
-  roboto = openFont("src/fonts/font.ttf", 20.0f);
-  if (roboto == NULL) {
-    SDL_LogError(SDL_LOG_CATEGORY_ERROR, "openFont has returned NULL | error from SDL : %s", SDL_GetError());
-  }
-  //butno.printString();
 }
 
 void update(float dt) {
-  float step = dt*60.0f;
-  float speed = 7.0f;
-  if (isKeyDown(SDL_SCANCODE_W)) { player1.y -= speed * step; }
-  if (isKeyDown(SDL_SCANCODE_S)) { player1.y += speed * step; }
-  if (isKeyDown(SDL_SCANCODE_UP)) { player2.y -= speed * step; }
-  if (isKeyDown(SDL_SCANCODE_DOWN)) { player2.y += speed * step; }
-  if (player1.y < 0) {
-    player1.y = 0;
-  }else if (player1.y > wH-player2.h) {
-    player1.y = wH-player2.h;
-  }
-  if (player2.y < 0) {
-    player2.y = 0;
-  }else if (player2.y > wH-player2.h) {
-    player2.y = wH-player2.h;
-  }
-  if (pong.cx < 0) {
-    pong = (circle){wW/2,wH/2,25};
-    state = 2;
-    player2score++;
-  }
-  if (pong.cx > wW) {
-    pong = (circle){wW/2,wH/2,25};
-    state = 3;
-    player1score++;
-  }
-  if (pong.cy < pong.radius) {
-    switch (state) {
-      case 1: state = 2; break;
-      case 4: state = 3; break;
-      default: state = 2; break; 
-    }
-  }
-  if (pong.cy > wH-pong.radius) {
-    switch (state) {
-      case 2: state = 1; break;
-      case 3: state = 4; break;
-      default: state = 1; break;
-    }
-  }
-  if (pong.cx-pong.radius < player1.x+player1.w && pong.cy+pong.radius >= player1.y && pong.cy-pong.radius <= player1.y+player1.h) {
-    switch(state) {
-      case 3: state = 2; break;
-      case 4: state = 1; break;
-      default: state = 2; break;
-    }
-  }
-  if (pong.cx+pong.radius > player2.x && pong.cy+pong.radius >= player2.y && pong.cy-pong.radius <= player2.y+player2.h) {
-    switch(state) {
-      case 1: state = 4; break;
-      case 2: state = 3; break;
-      default: state = 4; break;
-    }
-  }
-  // 1 : ^> 2: V> 3: <V 4: <^
-  switch (state) {
-    case 1: pong.cx += speed*step; pong.cy -= speed*step; break;
-    case 2: pong.cx += speed*step; pong.cy += speed*step; break;
-    case 3: pong.cx -= speed*step; pong.cy += speed*step; break;
-    case 4: pong.cx -= speed*step; pong.cy -= speed*step; break;
-    default: pong.cx += speed*step; pong.cy -= speed*step; break;
-  } 
 }
 
 void draw(float dt) {
-  color rectColor = (color){255,255,255,255};
-  drawRectangleRec(player1, rectColor);
-  drawRectangleRec(player2, rectColor);
-  drawCircle(pong, rectColor);
-  //butno.flip();
-  //drawText(roboto,std::to_string(butno.getValue()),200,100,rectColor);
-  float fps = 1.0f/dt;
-  drawText(roboto,"fps : " + std::to_string((int)fps),10,10,rectColor);
-  std::string str = std::to_string(player1score)+":"+std::to_string(player2score);
-  drawText(roboto,str,wW/2-(int)(strlen(str.c_str())*7.5),10,rectColor);
 }
 
 /*        ^^^       */
@@ -301,11 +202,9 @@ int main(void) {
       if (event.type == SDL_EVENT_QUIT) {
         running = false;
       }
-      /*if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
-        if (event.key.scancode == SDL_SCANCODE_SPACE) {
-            jump();
-        }
-      }*/
+      if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+        keysPressed[event.key.scancode] = true;
+      }   
     }
     update(dt);
     SDL_SetRenderDrawColor(renderer, bgColor.r, bgColor.g, bgColor.b, bgColor.a);
