@@ -152,7 +152,7 @@ bool keysPressed[SDL_SCANCODE_COUNT] = {false};
 
 bool isKeyPressed(SDL_Scancode key) {
   // bro getting isKeyPressed in SDL3 is so weird
-  return keysPressed[key]
+  return keysPressed[key];
 }
 
 TTF_Font* openFont(const std::string& path, float size) {
