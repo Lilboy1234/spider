@@ -1,2 +1,2 @@
-g++ src/main.cpp -o program -lSDL3 -lSDL3_ttf -lm
+g++ src/main.cpp src/engine.cpp -o program -lSDL3 -lSDL3_ttf -lm
 ./program

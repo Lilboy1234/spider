@@ -35,6 +35,7 @@ void drawTextCentered(TTF_Font* font, const std::string& str, float centerX, flo
 bool isKeyDown(SDL_Scancode key);
 bool isKeyPressed(SDL_Scancode key);
 TTF_Font* openFont(const std::string& path, float size);
+void quit();
 
 void init(void);
 void update(float dt);

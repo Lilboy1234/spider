@@ -1,31 +1,11 @@
 #include <SDL3/SDL.h>
 #include <SDL3_ttf/SDL_ttf.h>
-#include "defines.h"
-#include "engine.h"
+#include "header/defines.h"
+#include "header/engine.h"
 #include <stdint.h>
 #include <math.h>
 #include <string>
 #include <iostream>
-
-typedef struct color{
-  uint8_t r;
-  uint8_t g;
-  uint8_t b;
-  uint8_t a;
-}color;
-
-typedef struct rectangle{
-  float x;
-  float y;
-  float w;
-  float h;
-}rectangle;
-
-typedef struct circle{
-  float cx;
-  float cy;
-  float radius;
-}circle;
 
 SDL_Window *window;
 SDL_Renderer *renderer;
@@ -165,22 +145,9 @@ TTF_Font* openFont(const std::string& path, float size) {
   return font;
 }
 
-/*                  */
-/* actual code here */
-/*     vvv          */
-
-void init() {
+void quit(void) {
+  running = false;
 }
-
-void update(float dt) {
-}
-
-void draw(float dt) {
-}
-
-/*        ^^^       */
-/* actual code here */
-/*                  */
 
 float dt = 0.0f;
 
