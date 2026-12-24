@@ -126,6 +126,7 @@ void drawTextCentered(TTF_Font* font, const std::string& str, float centerX, flo
 }
 
 bool isKeyDown(SDL_Scancode key) {
+    if (key < 0 || key >= SDL_SCANCODE_COUNT) return false;
     const bool *state = SDL_GetKeyboardState(NULL);
     return state[key];
 }
@@ -134,6 +135,7 @@ bool keysPressed[SDL_SCANCODE_COUNT] = {false};
 
 bool isKeyPressed(SDL_Scancode key) {
   // bro getting isKeyPressed in SDL3 is so weird
+  if (key < 0 || key >= SDL_SCANCODE_COUNT) return false; // checks if key is out of bounds
   return keysPressed[key];
 }
 
