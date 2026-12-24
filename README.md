@@ -1,44 +1,100 @@
-# sdl-template
-my little personal template for sdl3
+# spider
+sdl3 made easy
 
 # how it works and stuff
-there is these init(), update(), and draw() functions
-that you write in to do stuff if you want global variables for all 3
+there is these init(), update(), draw(), cleanup() functions
+that you write in to do stuff
+if you want global variables for all 4
 define it outside of init()
 
-# functions
+# init()
+put stuff that you want to run only once at startup
 
-void toggleResizableWindow(void) 
-it's kinda self explanatory
+# update()
+put stuff that needs updating every frame
 
-void setBackgroundColor(color c)
-it's kinda self explanatory
+# draw()
+only put draw functions here not update/init
 
-void drawRectangle(int x, int y, int w, int h, color c)
-draws a rectangle (btw x and y are top left corner not center)
+# cleanup()
+put stuff that you want to run at end of program
+when you do openTexture() or openFont() put cleanTexture() or cleanFont() with the argument of your texture/font
 
-void drawRectangleRec(rectangle rec, color c);
-draws a rectangle but with my own struct this time
+# functions and defines
 
-void drawCircle(circle circ, color c)
-draws a circle with my own struct (circle struct : cx, cy, radius)
-uses centerX and centerY
+#define WHITE {255,255,255,255}
+#define BLACK {0,0,0,255}
 
-void drawText(TTF_Font* font, std::string& str, float x, float y, color c)
-draws the text of str with the TTF_Font (use openFont() function)
+#define RED {255,0,0,255}
+#define GREEN {0,255,0,255}
+#define BLUE {0,0,255,255}
+#define YELLOW {255,255,0,255}
+#define PURPLE {255,0,255,255}
 
-void drawTextCentered(TTF_Font* font, std::string& str, float centerX, float y, color c)
-drawText() but x is centered automatically
+// color struct with rgba
+typedef struct color {
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+  uint8_t a;
+} color;
 
-bool isKeyDown(SDL_Scancode key)
-returns if that key is down or not
+// rectangle struct
+typedef struct rectangle {
+  float x;
+  float y;
+  float w;
+  float h;
+} rectangle;
 
-bool isKeyPressed(SDL_Scancode key)
-isKeyDown() but it only returns true if the key just got pressed
+// circle struct
+// cx,cy = center x, center y
+typedef struct circle {
+  float cx;
+  float cy;
+  float radius;
+} circle;
 
-TTF_Font* openFont(std::string& path, float size)
-opens that font for drawText/drawTextCentered()
-example in C++:
-TTF_Font* font = openFont("src/fonts/font.ttf", 20);
-color c = {100,100,100,255};
-drawText(font, "hi", 100, 100, c);
+typedef TTF_Font* font;
+typedef SDL_Texture* texture;
+typedef MIX_Audio* audio;
+
+void toggleResizableWindow(void); // toggles if the window is resizable or not
+void setBackgroundColor(color c); // sets the background color to the color you gave it
+
+void drawRectangle(int x, int y, int w, int h, color c); // draws a rectangle btw x,y point to top left
+void drawRectangleRec(rectangle rec, color c); // drawRectangle() but with my own struct
+
+void drawCircle(circle circ, color c); // draws a circle with the circle struct
+
+void drawText(font f, const std::string& str, float x, float y, color c); // draws your text with the font, position, and color you gave it
+void drawTextCentered(font font, const std::string& str, float centerX, float y, color c); // drawText() but it automatically centers
+font openFont(const std::string& path, float size);
+// opens a font example:
+//
+// font roboto;
+//
+// init () {
+//   roboto = openFont("src/fonts/roboto.ttf", 20);
+// }
+//
+// draw () {
+//  drawText(roboto, "hi", 100, 100, {255,255,255,255});
+// }
+
+void cleanFont(font f); // put this in cleanup() with every font you opened
+
+texture openTexture(const std::string& path); // opens a texture look at the font example and copy it with texture
+void cleanTexture(texture tex); // put this in cleanup() with every texture
+void drawTexture(texture tex, int x, int y); // draws a texture with that x and y
+
+audio openAudio(const std::string& path); // opens an audio
+void playAudio(audio a); // plays an audio best for sfx
+void playBGAudio(audio a); // plays an audio but loops and on a special track good for bg music
+
+bool isKeyDown(SDL_Scancode key); // checks if key is down
+bool isKeyPressed(SDL_Scancode key); // checks if key just got pressed
+
+void quit(); // ends the program
+
+
