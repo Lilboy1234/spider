@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <string>
+#include <cstring>
 #include <iostream>
 
 SDL_Window *window;
@@ -164,6 +165,8 @@ int main(void) {
     lastTime = now;
 
     if (dt > 0.05f) dt = 0.05f;
+    
+    memset(keysPressed, 0, sizeof(keysPressed)); // sets memory of everything in keysPressed to 0 to reset
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
