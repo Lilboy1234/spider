@@ -1,16 +1,20 @@
-#include "header/spider.h"
 #include "header/defines.h"
+#include "header/spider.h"
+#define amount 10
 
 texture cat;
 audio catAudio;
 
-float x = 100.0f;
-float speed = 600.0f;
+float x[amount] = {10.0f};
+float speed = 2000.0f;
 
-bool left = false;
+bool left[amount] = {false};
 
 void init(void) {
-  cat = openTexture("src/images/cat.jpeg");
+  for (int i = 0; i < amount; i++) {
+    x[i] += 150.0f * i;
+  }
+  cat = openTexture("src/images/cat.png");
   catAudio = openAudio("src/audio/cat.mp3");
   playBGAudio(catAudio);
 }
@@ -18,16 +22,23 @@ void update(float dt) {
   if (isKeyPressed(SDL_SCANCODE_Q)) {
     quit();
   }
-  if (x < 100) {
-    left = false;
-  }else if (x > (wW-100)-cat->w) {
-    left = true;
+  for (int i = 0; i < amount; i++) {
+    if (isMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+      left[i] = true;
+    } else if (isMouseButtonPressed(MOUSE_BUTTON_RIGHT)) {
+      left[i] = false;
+    }
+    if (x[i] < 10) {
+      left[i] = false;
+    } else if (x[i] > (wW - 10) - cat->w) {
+      left[i] = true;
+    }
+    x[i] += (left[i] ? -speed : speed) * dt;
   }
-  x += (left ? -speed:speed)*dt;
 }
 void draw(float dt) {
-  drawTexture(cat, (int)x, 100);
+  for (int i = 0; i < amount; i++) {
+    drawTexture(cat, (int)x[i], 10);
+  }
 }
-void cleanup() {
-  cleanTexture(cat);
-}
+void cleanup() { cleanTexture(cat); }
