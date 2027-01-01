@@ -32,6 +32,11 @@ typedef struct circle {
   float radius;
 } circle;
 
+typedef struct point {
+  float x;
+  float y;
+} point;
+
 typedef TTF_Font *font;
 typedef SDL_Texture *texture;
 typedef MIX_Audio *audio;
@@ -45,7 +50,8 @@ void setBackgroundColor(
 void drawRectangle(int x, int y, int w, int h,
                    color c); // draws a rectangle btw x,y point to top left
 void drawRectangleRec(rectangle rec,
-                      color c);        // drawRectangle() but with my own struct
+                      color c); // drawRectangle() but with my own struct
+void drawRectangleAngle(rectangle rec, float angleDeg, color c);
 void drawCircle(circle circ, color c); // draws a circle with the circle struct
 
 // text stuff
@@ -62,6 +68,8 @@ texture openTexture(const std::string &path); // opens a texture
 void cleanTexture(texture tex); // put this in cleanup() with every texture
 void drawTexture(texture tex, int x,
                  int y); // draws a texture with that x and y
+void drawTextureAngle(texture tex, point p,
+                      float angleDeg); // drawTexture() but you can change angle
 
 // audio stuff
 audio openAudio(const std::string &path); // opens an audio
@@ -79,6 +87,9 @@ float getMouseX();
 float getMouseY();
 bool isMouseButtonDown(int button);
 bool isMouseButtonPressed(int index);
+
+// rectangle stuff
+bool isCollidingRecs(rectangle a, rectangle b);
 
 // misc stuff
 void quit(); // ends the program

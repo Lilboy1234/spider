@@ -12,6 +12,7 @@
 #include <stdint.h>
 // c++ includes
 // #include <memory>
+#include <cmath>
 #include <cstring>
 #include <iostream>
 #include <string>
@@ -333,6 +334,61 @@ void playBGAudio(audio a) {
   SDL_SetNumberProperty(props, MIX_PROP_PLAY_LOOPS_NUMBER, -1);
   MIX_PlayTrack(BGtrack, props);
   SDL_DestroyProperties(props);
+}
+
+// has to be overlapping no contact
+bool isCollidingRecs(rectangle a, rectangle b) {
+  bool returnValue = false;
+  if (a.x < b.x + b.w && a.x + a.w > b.x) {
+    if (a.y < b.y + b.h && a.y + a.h > b.y) {
+      returnValue = true;
+    }
+  }
+  return returnValue;
+}
+
+// gets the angle between two points in degrees
+float pointsToAngle(point a, point b) {
+  return std::atan2(b.y - a.y, b.x - a.x) * RADTODEG;
+}
+
+// uses degrees
+void drawRectangleAngle(rectangle rec, float angleDeg, color c) {
+  float rad = angleDeg * (3.14159265f / 180.0f);
+  float cosA = std::cos(rad);
+  float sinA = std::sin(rad);
+
+  float cx = rec.x + rec.w * 0.5f;
+  float cy = rec.y + rec.h * 0.5f;
+
+  float hw = rec.w * 0.5f;
+  float hh = rec.h * 0.5f;
+
+  float lx[4] = {-hw, hw, hw, -hw};
+  float ly[4] = {-hh, -hh, hh, hh};
+
+  SDL_FColor fcol = {c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f};
+  SDL_Vertex vertices[4];
+
+  for (int i = 0; i < 4; i++) {
+    vertices[i].position.x = cx + (lx[i] * cosA - ly[i] * sinA);
+    vertices[i].position.y = cy + (lx[i] * sinA + ly[i] * cosA);
+    vertices[i].color = fcol;
+    vertices[i].tex_coord = {0.0f, 0.0f};
+  }
+
+  int indices[6] = {0, 1, 2, 2, 3, 0};
+  SDL_RenderGeometry(renderer, nullptr, vertices, 4, indices, 6);
+}
+
+// uses degrees
+void drawTextureAngle(texture tex, point p, float angleDeg) {
+  if (!tex) {
+    return;
+  }
+  SDL_FRect frec = {p.x, p.y, (float)tex->w, (float)tex->h};
+  SDL_RenderTextureRotated(renderer, tex, nullptr, &frec, angleDeg, nullptr,
+                           SDL_FLIP_NONE);
 }
 
 void quit(void) { running = false; }
